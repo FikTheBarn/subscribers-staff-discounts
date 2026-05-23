@@ -5,6 +5,12 @@ const EMPTY_DISCOUNT = {
 const COLLECTION_ID = "gid://shopify/Collection/615282540811";
 
 export function run(input) {
+  const hasLoyaltyTag = input.cart?.buyerIdentity?.customer?.hasLoyaltyTag === true;
+
+  if (!hasLoyaltyTag) {
+    return EMPTY_DISCOUNT;
+  }
+
   const cartLines = input.cart?.lines ?? [];
 
   const eligibleLine = cartLines.find(

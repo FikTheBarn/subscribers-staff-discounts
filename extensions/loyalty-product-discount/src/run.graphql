@@ -1,5 +1,10 @@
 query RunInput {
   cart {
+    buyerIdentity {
+      customer {
+        hasLoyaltyTag: hasAnyTag(tags: ["loyalty_free_drink"])
+      }
+    }
     lines {
       id
       quantity
