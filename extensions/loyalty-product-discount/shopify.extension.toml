@@ -2,7 +2,7 @@ api_version = "2026-04"
 
 [[extensions]]
 name = "Loyalty Drinks Discount"
-handle = "loyatly-product-discount"
+handle = "loyalty-product-discount"
 uid = "919b237f-1ef4-431d-8987-fd4d42892fe1"
 type = "function"
 
