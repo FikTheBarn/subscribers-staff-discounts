@@ -24,7 +24,7 @@ export function run(input) {
           selectionStrategy: "ALL",
           candidates: [
             {
-              message: "100% off eligible item",
+              message: "Espresso Loyalty Discount",
               value: { percentage: { value: 100.0 } },
               targets: [
                 {

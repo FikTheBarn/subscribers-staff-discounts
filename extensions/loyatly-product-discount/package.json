@@ -1,5 +1,5 @@
 {
-  "name": "b2c-product-discount",
+  "name": "loyatly-product-discount",
   "version": "0.0.1",
   "license": "UNLICENSED",
   "scripts": {
@@ -9,6 +9,21 @@
     "preview": "npm exec -- shopify app function run",
     "test": "vitest run",
     "test:watch": "vitest watch"
+  },
+  "codegen": {
+    "schema": "schema.graphql",
+    "documents": "src/*.graphql",
+    "generates": {
+      "./generated/api.ts": {
+        "plugins": [
+          "typescript",
+          "typescript-operations"
+        ]
+      }
+    },
+    "config": {
+      "omitOperationSuffix": true
+    }
   },
   "devDependencies": {
     "vitest": "^0.29.8"
