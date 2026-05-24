@@ -2,7 +2,7 @@ const EMPTY_DISCOUNT = {
   operations: []
 };
 
-const COLLECTION_ID = "gid://shopify/Collection/615282540811";
+const COLLECTION_ID = "gid://shopify/Collection/398616391";
 
 export function run(input) {
   const hasLoyaltyTag = input.cart?.buyerIdentity?.customer?.hasLoyaltyTag === true;
