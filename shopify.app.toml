@@ -1,6 +1,6 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "26b5397710f1f6e8967b855a85882e87"
+client_id = "ab2973fa2057ff9faa1f63a97336f942"
 name = "Loyalty Drinks"
 handle = "loyalty-drinks"
 application_url = "https://shopify.dev/apps/default-app-home"
