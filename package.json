@@ -11,6 +11,10 @@
     "deploy": "shopify app deploy"
   },
   "dependencies": {},
+  "devDependencies": {
+    "@shopify/cli": "^4.0.0",
+    "@shopify/app": "^3.58.2"
+  },
   "trustedDependencies": [
     "@shopify/plugin-cloudflare"
   ],
