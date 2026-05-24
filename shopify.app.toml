@@ -1,23 +1,21 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "ab2973fa2057ff9faa1f63a97336f942"
-name = "Loyalty Drinks"
-handle = "loyalty-drinks"
-application_url = "https://shopify.dev/apps/default-app-home"
+name = "loyalty-drinks-fn"
+application_url = "https://example.com"
 embedded = true
 
 [build]
 include_config_on_deploy = true
 
 [webhooks]
-api_version = "2025-01"
+api_version = "2026-04"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
 scopes = "read_products,write_discounts"
+optional_scopes = [ ]
+use_legacy_install_flow = false
 
 [auth]
-redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
-
-[pos]
-embedded = true
+redirect_urls = [ ]
