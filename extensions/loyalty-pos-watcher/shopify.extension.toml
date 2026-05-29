@@ -1,0 +1,10 @@
+api_version = "2026-04"
+
+[[extensions]]
+name = "Loyalty POS Watcher"
+handle = "loyalty-pos-watcher"
+type = "ui_extension"
+
+  [[extensions.targeting]]
+  module = "./src/index.jsx"
+  target = "pos.home.tile.render"

@@ -23,8 +23,9 @@ const NON_COLLECTION_LINE = (id, quantity) => ({
   }
 });
 
-const buildCart = (customer, lines) => ({
+const buildCart = (customer, lines, redeemProperty = null) => ({
   cart: {
+    attribute: redeemProperty !== null ? { value: redeemProperty } : null,
     buyerIdentity: customer ? { customer } : { customer: null },
     lines
   }
@@ -98,6 +99,35 @@ describe('loyalty-product-discount', () => {
   // --- Empty cart ---
   it('returns no discount for an empty cart', () => {
     const result = run(buildCart(TAGGED_CUSTOMER, []));
+    expect(result).toEqual({ operations: [] });
+  });
+
+  // --- loyalty_redeem cart attribute gate ---
+  it('applies discount when loyalty_redeem property is "true" even without tag', () => {
+    const result = run(buildCart(UNTAGGED_CUSTOMER, [COLLECTION_LINE('line/1', 1)], "true"));
+    expect(result.operations).toHaveLength(1);
+    const candidate = result.operations[0].productDiscountsAdd.candidates[0];
+    expect(candidate.value.percentage.value).toBe(100.0);
+    expect(candidate.targets[0].cartLine).toEqual({ id: 'line/1', quantity: 1 });
+  });
+
+  it('applies discount when both tag and loyalty_redeem property are present', () => {
+    const result = run(buildCart(TAGGED_CUSTOMER, [COLLECTION_LINE('line/1', 1)], "true"));
+    expect(result.operations).toHaveLength(1);
+  });
+
+  it('returns no discount when loyalty_redeem property is absent and no tag', () => {
+    const result = run(buildCart(UNTAGGED_CUSTOMER, [COLLECTION_LINE('line/1', 1)], null));
+    expect(result).toEqual({ operations: [] });
+  });
+
+  it('returns no discount when loyalty_redeem property is not "true"', () => {
+    const result = run(buildCart(UNTAGGED_CUSTOMER, [COLLECTION_LINE('line/1', 1)], "false"));
+    expect(result).toEqual({ operations: [] });
+  });
+
+  it('applies no discount via loyalty_redeem when no eligible item in cart', () => {
+    const result = run(buildCart(UNTAGGED_CUSTOMER, [NON_COLLECTION_LINE('line/1', 1)], "true"));
     expect(result).toEqual({ operations: [] });
   });
 });

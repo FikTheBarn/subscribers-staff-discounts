@@ -1,5 +1,8 @@
 query RunInput {
   cart {
+    attribute(key: "loyalty_redeem") {
+      value
+    }
     buyerIdentity {
       customer {
         hasLoyaltyTag: hasAnyTag(tags: ["loyalty_free_drink"])
@@ -12,7 +15,11 @@ query RunInput {
         __typename
         ... on ProductVariant {
           product {
-            inCollection: inAnyCollection(ids: ["gid://shopify/Collection/615282540811"])
+            inCollection: inAnyCollection(ids: [
+              "gid://shopify/Collection/615282540811",
+              "gid://shopify/Collection/297578528870",
+              "gid://shopify/Collection/343114973362"
+              ])
           }
         }
       }
