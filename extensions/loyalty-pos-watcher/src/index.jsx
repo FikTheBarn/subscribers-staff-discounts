@@ -17,7 +17,6 @@ export default function LoyaltyPosWatcher() {
   const api = useApi("pos.home.tile.render");
   const intervalRef = useRef(null);
   const isPollingRef = useRef(false);
-  const redeemedForRef = useRef(null);
 
   useEffect(() => {
     function stopPolling() {
@@ -29,9 +28,7 @@ export default function LoyaltyPosWatcher() {
     }
 
     function startPolling(customerId) {
-      // Don't re-trigger if we already wrote the cart property for this customer
-      if (redeemedForRef.current === customerId) return;
-      // Only start one polling loop at a time
+      // Only start one polling loop per customer session
       if (isPollingRef.current) return;
       isPollingRef.current = true;
 
@@ -58,7 +55,6 @@ export default function LoyaltyPosWatcher() {
 
           if (tags.includes(LOYALTY_TAG)) {
             stopPolling();
-            redeemedForRef.current = customerId;
             await api.cart.addCartProperties({ loyalty_redeem: "true" });
           }
         } catch {
