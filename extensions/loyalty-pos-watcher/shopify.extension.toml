@@ -3,6 +3,7 @@ api_version = "2026-04"
 [[extensions]]
 name = "Loyalty POS Watcher"
 handle = "loyalty-pos-watcher"
+uid = "67f2b339-e16a-5abc-6398-dc61608d2a46a9d3e2a0"
 type = "ui_extension"
 
   [[extensions.targeting]]
