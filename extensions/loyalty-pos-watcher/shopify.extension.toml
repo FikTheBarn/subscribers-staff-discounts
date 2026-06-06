@@ -6,6 +6,9 @@ handle = "loyalty-pos-watcher"
 uid = "67f2b339-e16a-5abc-6398-dc61608d2a46a9d3e2a0"
 type = "ui_extension"
 
+  [extensions.capabilities]
+  network_access = true
+
   [[extensions.targeting]]
-  module = "./src/index.jsx"
+  module = "./src/Tile.jsx"
   target = "pos.home.tile.render"

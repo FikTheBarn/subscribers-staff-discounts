@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { useApi, Tile } from "@shopify/ui-extensions-react/point-of-sale";
+import React, { useEffect, useRef, useState } from 'react';
+import { reactExtension, Tile, useApi } from '@shopify/ui-extensions-react/point-of-sale';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 30000;
@@ -13,10 +13,13 @@ const CUSTOMER_TAGS_QUERY = `
   }
 `;
 
-export default function LoyaltyPosWatcher() {
-  const api = useApi("pos.home.tile.render");
+export default reactExtension('pos.home.tile.render', () => <LoyaltyWatcherTile />);
+
+function LoyaltyWatcherTile() {
+  const api = useApi();
   const intervalRef = useRef(null);
   const isPollingRef = useRef(false);
+  const [status, setStatus] = useState("ready");
 
   useEffect(() => {
     function stopPolling() {
@@ -31,12 +34,14 @@ export default function LoyaltyPosWatcher() {
       // Only start one polling loop per customer session
       if (isPollingRef.current) return;
       isPollingRef.current = true;
+      setStatus("polling...");
 
       const deadline = Date.now() + POLL_TIMEOUT_MS;
 
       intervalRef.current = setInterval(async () => {
         if (Date.now() >= deadline) {
           stopPolling();
+          setStatus("timeout");
           return;
         }
 
@@ -55,16 +60,19 @@ export default function LoyaltyPosWatcher() {
 
           if (tags.includes(LOYALTY_TAG)) {
             stopPolling();
+            setStatus("writing...");
             await api.cart.addCartProperties({ loyalty_redeem: "true" });
+            setStatus("done");
           }
-        } catch {
-          // Silent fail — keep polling until timeout
+        } catch (err) {
+          setStatus(`err: ${String(err).slice(0, 30)}`);
         }
       }, POLL_INTERVAL_MS);
     }
 
     // Check cart state that was already present on mount
     const initialCustomerId = api.cart.current?.buyerIdentity?.customer?.id;
+    setStatus(initialCustomerId ? "polling..." : "no customer");
     if (initialCustomerId) {
       startPolling(initialCustomerId);
     }
@@ -75,8 +83,8 @@ export default function LoyaltyPosWatcher() {
       if (customerId) {
         startPolling(customerId);
       } else {
-        // Customer removed — cancel any in-flight poll loop
         stopPolling();
+        setStatus("no customer");
       }
     });
 
@@ -86,10 +94,9 @@ export default function LoyaltyPosWatcher() {
     };
   }, [api]);
 
-  // pos.home.tile.render must return a Tile — keep it blank and disabled
   return (
     <Tile
-      title=""
+      title={`Loyalty: ${status}`}
       subtitle=""
       enabled={false}
     />
