@@ -1,78 +1,40 @@
-# Shopify App Template - Extension only
+# Loyalty Drinks & Staff Discounts — Shopify Function + POS UI Extension
 
-This is a template for building an [extension-only Shopify app](https://shopify.dev/docs/apps/build/app-extensions/build-extension-only-app). It contains the basics for building a Shopify app that uses only app extensions.
+A custom Shopify app combining a Discount Function and a React POS UI Extension to automate loyalty drink rewards and staff discounts — eliminating manual discount codes across both online checkout and point of sale.
 
-This template doesn't include a server or the ability to embed a page in the Shopify Admin. If you want either of these capabilities, choose the [Remix app template](https://github.com/Shopify/shopify-app-template-remix) instead.
+## What it does
+- Reads customer tags at checkout (online and POS)
+- Applies 100% discount to eligible loyalty drink products when the correct tag is present
+- Background POS UI Extension polls for customer loyalty tag every 2 seconds and writes a cart attribute to trigger the discount at the POS terminal
+- Supports staff discount rules via separate tag logic
+- Works seamlessly across online checkout and Shopify POS without staff intervention
 
-Whether you choose to use this template or another one, you can use your preferred package manager and the Shopify CLI with [these steps](#installing-the-template).
+## Tech stack
+- Shopify Functions (discount generation — WebAssembly)
+- React + TypeScript (POS UI Extension)
+- Shopify CLI
+- Zapier (webhook middleware for tag assignment from LoyaltyLion)
 
-## Benefits
+## Architecture
 
-Shopify apps are built on a variety of Shopify tools to create a great merchant experience. The [create an app](https://shopify.dev/docs/apps/getting-started/create) tutorial in our developer documentation will guide you through creating a Shopify app.
-
-This app template does little more than install the CLI and scaffold a repository.
-
-## Getting started
-
-### Requirements
-
-1. You must [download and install Node.js](https://nodejs.org/en/download/) if you don't already have it.
-1. You must [create a Shopify partner account](https://partners.shopify.com/signup) if you don’t have one.
-1. You must create a store for testing if you don't have one, either a [development store](https://help.shopify.com/en/partners/dashboard/development-stores#create-a-development-store) or a [Shopify Plus sandbox store](https://help.shopify.com/en/partners/dashboard/managing-stores/plus-sandbox-store).
-
-### Installing the template
-
-This template can be installed using your preferred package manager:
-
-Using yarn:
-
-```shell
-yarn create @shopify/app
+```
+LoyaltyLion reward redeemed
+        ↓
+Zapier webhook → writes customer tag in Shopify
+        ↓
+POS UI Extension polls for tag (every 2s) → writes cart attribute
+        ↓
+Shopify Discount Function reads tag/cart attribute + cart contents
+        ↓
+100% discount applied to eligible item at checkout
 ```
 
-Using npm:
+## Setup
+1. Clone the repo
+2. Copy `.env.example` to `.env` and fill in your values
+3. Run `shopify app dev` to start local development
+4. Deploy with `shopify app deploy`
+5. Configure your Zapier webhook to write the appropriate customer tag on loyalty redemption
 
-```shell
-npm init @shopify/app@latest
-```
-
-Using pnpm:
-
-```shell
-pnpm create @shopify/app@latest
-```
-
-This will clone the template and install the required dependencies.
-
-#### Local Development
-
-[The Shopify CLI](https://shopify.dev/docs/apps/tools/cli) connects to an app in your Partners dashboard. It provides environment variables and runs commands in parallel.
-
-You can develop locally using your preferred package manager. Run one of the following commands from the root of your app.
-
-Using yarn:
-
-```shell
-yarn dev
-```
-
-Using npm:
-
-```shell
-npm run dev
-```
-
-Using pnpm:
-
-```shell
-pnpm run dev
-```
-
-Open the URL generated in your console. Once you grant permission to the app, you can start development (such as generating extensions).
-
-## Developer resources
-
-- [Introduction to Shopify apps](https://shopify.dev/docs/apps/getting-started)
-- [App extensions](https://shopify.dev/docs/apps/build/app-extensions)
-- [Extension only apps](https://shopify.dev/docs/apps/build/app-extensions/build-extension-only-app)
-- [Shopify CLI](https://shopify.dev/docs/apps/tools/cli)
+## Environment variables
+See `.env.example` for required configuration.
