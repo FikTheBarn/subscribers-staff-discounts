@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { reactExtension, Tile, useApi } from '@shopify/ui-extensions-react/point-of-sale';
+import { reactExtension, Tile, useApi, useCartSubscription } from '@shopify/ui-extensions-react/point-of-sale';
 
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 30000;
@@ -17,9 +17,12 @@ export default reactExtension('pos.home.tile.render', () => <LoyaltyWatcherTile 
 
 function LoyaltyWatcherTile() {
   const api = useApi();
+  const cart = useCartSubscription();
   const intervalRef = useRef(null);
   const isPollingRef = useRef(false);
   const [status, setStatus] = useState("ready");
+
+  const customerId = cart?.customer?.id ?? null;
 
   useEffect(() => {
     function stopPolling() {
@@ -30,8 +33,7 @@ function LoyaltyWatcherTile() {
       isPollingRef.current = false;
     }
 
-    function startPolling(customerId) {
-      // Only start one polling loop per customer session
+    function startPolling(id) {
       if (isPollingRef.current) return;
       isPollingRef.current = true;
       setStatus("polling...");
@@ -51,7 +53,7 @@ function LoyaltyWatcherTile() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               query: CUSTOMER_TAGS_QUERY,
-              variables: { customerId },
+              variables: { customerId: id },
             }),
           });
 
@@ -70,29 +72,16 @@ function LoyaltyWatcherTile() {
       }, POLL_INTERVAL_MS);
     }
 
-    // Check cart state that was already present on mount
-    const initialCustomerId = api.cart.current?.buyerIdentity?.customer?.id;
-    setStatus(initialCustomerId ? "polling..." : "no customer");
-    if (initialCustomerId) {
-      startPolling(initialCustomerId);
+    if (customerId) {
+      setStatus("polling...");
+      startPolling(customerId);
+    } else {
+      stopPolling();
+      setStatus("no customer");
     }
 
-    // React to customer being added / removed from the cart
-    const unsubscribe = api.cart.subscribe((cart) => {
-      const customerId = cart?.buyerIdentity?.customer?.id;
-      if (customerId) {
-        startPolling(customerId);
-      } else {
-        stopPolling();
-        setStatus("no customer");
-      }
-    });
-
-    return () => {
-      unsubscribe();
-      stopPolling();
-    };
-  }, [api]);
+    return () => stopPolling();
+  }, [customerId]);
 
   return (
     <Tile
