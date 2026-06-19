@@ -63,10 +63,13 @@ function LoyaltyWatcherTile() {
           if (tags.includes(LOYALTY_TAG)) {
             stopPolling();
             setStatus("writing...");
+            api.toast.show("Adding loyalty discount...");
             await api.cart.addCartProperties({ loyalty_redeem: "true" });
             setStatus("done");
+            api.toast.show("Loyalty discount applied ✓");
           }
         } catch (err) {
+          api.toast.show("Could not apply loyalty discount");
           setStatus(`err: ${String(err).slice(0, 30)}`);
         }
       }, POLL_INTERVAL_MS);
